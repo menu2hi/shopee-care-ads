@@ -1,0 +1,559 @@
+{
+  "scanned_at": "19/12/2026 08:49",
+  "counts": {
+    "unpaid": 2,
+    "toship": 8,
+    "cancelled": 20
+  },
+  "orders": [
+    {
+      "order_sn": "261219A0E9KS20",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251344077231168",
+      "buyer": "nhatle660",
+      "group": "unpaid",
+      "items": [
+        {
+          "product_name": "Generos Áo Sơ Mi Trắng Nam Form Classic Fit Chất Liệu Bamboo Cao Cấp 010126421MF 010126422MF",
+          "variation": "Variation: 010126421-Nẹp Ẩn,L [010126421MF 010126422MF 5036402826103]",
+          "sku": "010126421MF",
+          "qty": 1
+        }
+      ],
+      "amount": 259360.0,
+      "payment": "Thanh toán khi nhận hàng",
+      "reason": "",
+      "date_note": ""
+    },
+    {
+      "order_sn": "261219938AECC3",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251312738263427",
+      "buyer": "hausura01",
+      "group": "unpaid",
+      "items": [
+        {
+          "product_name": "Generos Áo Khoác Kaki Phối Cổ Nhung Form Regular Trẻ Trung Phong Cách Hàn Quốc 26371",
+          "variation": "Variation: #2 Nâu,M [030126371MF 5036402846965]",
+          "sku": "030126371MF",
+          "qty": 1
+        }
+      ],
+      "amount": 472501.0,
+      "payment": "SPayLater",
+      "reason": "",
+      "date_note": "Thanh toán muộn nhất vào ngày 20/12/2026"
+    },
+    {
+      "order_sn": "2612188HRT5PM8",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251293964274312",
+      "buyer": "duytan22402",
+      "group": "toship",
+      "items": [
+        {
+          "product_name": "Generos Quần âu nam - Quần tây nam form slimfit cao cấp trẻ trung Ghi LD012 và Đen LD020123341MF",
+          "variation": "Variation: Đen LD020,33 [LD012 020123341MF 5036402473222]",
+          "sku": "LD012",
+          "qty": 1
+        }
+      ],
+      "amount": 181422.0,
+      "payment": "SPayLater",
+      "reason": "",
+      "date_note": "Lấy hàng vào ngày 19/12/2026"
+    },
+    {
+      "order_sn": "2612188KRF7YSX",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251296100298558",
+      "buyer": "spyff7y1lh",
+      "group": "toship",
+      "items": [
+        {
+          "product_name": "Generos Áo Sơ Mi Nam Dài Tay Form Relaxed Chất Liệu Flannel Mềm Mịn Trẻ Trung 010125321MF",
+          "variation": "Variation: #2,M [010125321MF 5036402732121]",
+          "sku": "010125321MF",
+          "qty": 1
+        }
+      ],
+      "amount": 151069.0,
+      "payment": "Thanh toán khi nhận hàng",
+      "reason": "",
+      "date_note": "Lấy hàng vào ngày 19/12/2026"
+    },
+    {
+      "order_sn": "2612188R5E2SS3",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251300830254883",
+      "buyer": "nam9xnguyen",
+      "group": "toship",
+      "items": [
+        {
+          "product_name": "Generos Quần tây nam kẻ dáng form slimfit - Quần âu nam caro cao cấp lịch lãm 020123208MF",
+          "variation": "Variation: LD022,34 [020123208MF 5036402459202]",
+          "sku": "020123208MF",
+          "qty": 1
+        }
+      ],
+      "amount": 135585.0,
+      "payment": "Thanh toán khi nhận hàng",
+      "reason": "",
+      "date_note": "Lấy hàng vào ngày 19/12/2026"
+    },
+    {
+      "order_sn": "2612188S0D4NP2",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251301735237314",
+      "buyer": "xc6y3m5kd1",
+      "group": "toship",
+      "items": [
+        {
+          "product_name": "Generos Quần âu nam Form Slimfit Cạp Trượt Phong Cách Sang Trọng Thanh Lịch Phù Hợp Đi Làm Công Sở 020126306MF",
+          "variation": "Variation: Đen,34 [020126306MF 5036402796253]",
+          "sku": "020126306MF",
+          "qty": 1
+        }
+      ],
+      "amount": 486759.0,
+      "payment": "Thanh toán khi nhận hàng",
+      "reason": "",
+      "date_note": "Để tránh việc giao hàng trễ, vui lòng giao hàng/chuẩn bị hàng trước 19/12/2026"
+    },
+    {
+      "order_sn": "26121993EKNH5A",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251312949261482",
+      "buyer": "lapdac113",
+      "group": "toship",
+      "items": [
+        {
+          "product_name": "Generos Áo Sơ Mi Nam Dài Tay Form Relaxed Chất Liệu Flannel Mềm Mịn Trẻ Trung 010125321MF",
+          "variation": "Variation: #4,L [010125321MF 5036402732190]",
+          "sku": "010125321MF",
+          "qty": 1
+        }
+      ],
+      "amount": 126960.0,
+      "payment": "SPayLater",
+      "reason": "",
+      "date_note": "Lấy hàng vào ngày 19/12/2026"
+    },
+    {
+      "order_sn": "26121993HWGXUX",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251313060260734",
+      "buyer": "ha.nguyen.12.7.2000",
+      "group": "toship",
+      "items": [
+        {
+          "product_name": "Generos Áo Sơ Mi Trắng Nam Form Classic Fit Chất Liệu Bamboo Cao Cấp 010126421MF 010126422MF",
+          "variation": "Variation: 010126422MF-Nẹp Liền,S [010126421MF 010126422MF 5036402826165]",
+          "sku": "010126421MF",
+          "qty": 1
+        }
+      ],
+      "amount": 235417.0,
+      "payment": "Thẻ Tín dụng/Ghi nợ",
+      "reason": "",
+      "date_note": "Lấy hàng vào ngày 19/12/2026"
+    },
+    {
+      "order_sn": "2612199UB9Y39Y",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251338608229695",
+      "buyer": "dakids13",
+      "group": "toship",
+      "items": [
+        {
+          "product_name": "Generos Áo sơ mi nam dài tay form slimfit vải bamboo cao cấp mềm mịn thoáng mát 010125115MFD",
+          "variation": "Variation: AM162,39 [010125115MFD 5036402681030]",
+          "sku": "010125115MFD",
+          "qty": 1
+        }
+      ],
+      "amount": 190961.0,
+      "payment": "Thanh toán khi nhận hàng",
+      "reason": "",
+      "date_note": "Lấy hàng vào ngày 19/12/2026"
+    },
+    {
+      "order_sn": "2612199VH0CJBW",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251339873253757",
+      "buyer": "shyn301",
+      "group": "toship",
+      "items": [
+        {
+          "product_name": "Generos Áo Khoác Kaki Phối Cổ Nhung Form Regular Trẻ Trung Phong Cách Hàn Quốc 26371",
+          "variation": "Variation: #2 Nâu,XL [030126371MF 5036402825441]",
+          "sku": "030126371MF",
+          "qty": 1
+        }
+      ],
+      "amount": 500625.0,
+      "payment": "Thanh toán khi nhận hàng",
+      "reason": "",
+      "date_note": "Lấy hàng vào ngày 19/12/2026"
+    },
+    {
+      "order_sn": "26121992QKDX8E",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251312177260814",
+      "buyer": "nhatle660",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo Sơ Mi Trắng Nam Form Classic Fit Chất Liệu Bamboo Cao Cấp 010126421MF 010126422MF",
+          "variation": "Variation:010126421-Nẹp Ẩn,L [010126421MF 010126422MF 5036402826103]",
+          "sku": "010126421MF",
+          "qty": 1
+        }
+      ],
+      "amount": 279200.0,
+      "payment": "",
+      "reason": "Lý do khác",
+      "date_note": ""
+    },
+    {
+      "order_sn": "2612199VF1DE1M",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251339807221812",
+      "buyer": "shyn301",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo Khoác Kaki Phối Cổ Nhung Form Regular Trẻ Trung Phong Cách Hàn Quốc 26371",
+          "variation": "Variation:#2 Nâu,XL [030126371MF 5036402825441]",
+          "sku": "030126371MF",
+          "qty": 1
+        }
+      ],
+      "amount": 500625.0,
+      "payment": "",
+      "reason": "Lý do khác",
+      "date_note": "Đã huỷ vào 19/12/2026"
+    },
+    {
+      "order_sn": "2612199U8RXPGY",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251338523281951",
+      "buyer": "dakids13",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo sơ mi nam dài tay form slimfit vải bamboo cao cấp mềm mịn thoáng mát 010125115MFD",
+          "variation": "Variation:AM162,39 [010125115MFD 5036402681030]",
+          "sku": "010125115MFD",
+          "qty": 1
+        }
+      ],
+      "amount": 190961.0,
+      "payment": "",
+      "reason": "Đã hoàn tiền cho Người mua",
+      "date_note": ""
+    },
+    {
+      "order_sn": "26121991QK4Q06",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251311103216646",
+      "buyer": "lapdac113",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo Sơ Mi Nam Dài Tay Form Relaxed Chất Liệu Flannel Mềm Mịn Trẻ Trung 010125321MF",
+          "variation": "Variation:#4,L [010125321MF 5036402732190]",
+          "sku": "010125321MF",
+          "qty": 1
+        }
+      ],
+      "amount": 134808.0,
+      "payment": "",
+      "reason": "Đã hoàn tiền cho Người mua",
+      "date_note": "Đã huỷ vào 19/12/2026"
+    },
+    {
+      "order_sn": "26121881VQUU32",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251276916202594",
+      "buyer": "duchoabui321",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo Khoác Kaki Blazer Nam Form Regular Chất Liệu Cao Cấp 030125116MF",
+          "variation": "Variation:3. Đen,S [030125116MF 5036402714127]",
+          "sku": "030125116MF",
+          "qty": 1
+        }
+      ],
+      "amount": 103627.0,
+      "payment": "",
+      "reason": "Đã hoàn tiền cho Người mua",
+      "date_note": ""
+    },
+    {
+      "order_sn": "2612187RYUPXEK",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251267357223379",
+      "buyer": "duchoabui321",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo Khoác Kaki Nam Form Regular Chất Cotton Thiết Kế Trẻ Trung Năng Động Basic 030124219MF",
+          "variation": "Variation:Xanh rêu #1,S [030124219MF 5036402642420]",
+          "sku": "030124219MF",
+          "qty": 1
+        }
+      ],
+      "amount": 105496.0,
+      "payment": "",
+      "reason": "Lý do khác",
+      "date_note": ""
+    },
+    {
+      "order_sn": "2612187WBS7XY4",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251272052255716",
+      "buyer": "m60sdx6qrz",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo khoác nam Blouson Jacket form Regular chất liệu cao cấp thiết kế trẻ trung 030125362MF",
+          "variation": "Variation:2. Be,M [030125362MF 5036402736679]",
+          "sku": "030125362MF",
+          "qty": 1
+        }
+      ],
+      "amount": 469118.0,
+      "payment": "",
+      "reason": "Lý do khác",
+      "date_note": "Đã huỷ vào 18/12/2026"
+    },
+    {
+      "order_sn": "2612186M8NH3NK",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251227924283059",
+      "buyer": "bacp227",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Quần Jean nam Form Regular Ống Đứng MF020126002 Basic Trẻ trung Năng động",
+          "variation": "Variation:Xanh nhạt,L [MF020126002 5036402760025]",
+          "sku": "MF020126002",
+          "qty": 1
+        }
+      ],
+      "amount": 378480.0,
+      "payment": "",
+      "reason": "Đã hoàn tiền cho Người mua",
+      "date_note": "Đã huỷ vào 18/12/2026"
+    },
+    {
+      "order_sn": "261217617FETER",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251207483267544",
+      "buyer": "haha2123456",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo Khoác Kaki Phối Cổ Nhung Form Regular Trẻ Trung Phong Cách Hàn Quốc 26371",
+          "variation": "Variation:#2 Nâu,M [030126371MF 5036402846965]",
+          "sku": "030126371MF",
+          "qty": 1
+        }
+      ],
+      "amount": 472501.0,
+      "payment": "",
+      "reason": "Đã hoàn tiền cho Người mua",
+      "date_note": ""
+    },
+    {
+      "order_sn": "261217616E17JE",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251207448219214",
+      "buyer": "haha2123456",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo thun dài tay nam form regular cố cúc cổ tàu vải cotton mềm mịn thoáng mát MF140125356",
+          "variation": "Variation:Đen,S [MF140125356 5036402744353]",
+          "sku": "MF140125356",
+          "qty": 1
+        }
+      ],
+      "amount": 94848.0,
+      "payment": "",
+      "reason": "Đã hoàn tiền cho Người mua",
+      "date_note": ""
+    },
+    {
+      "order_sn": "2612186M6QHEVN",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251227859282837",
+      "buyer": "bacp227",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Quần Jean nam Form Regular Ống Đứng MF020126002 Basic Trẻ trung Năng động",
+          "variation": "Variation:Xanh nhạt,XL [MF020126002 5036402760056]",
+          "sku": "MF020126002",
+          "qty": 1
+        }
+      ],
+      "amount": 378480.0,
+      "payment": "",
+      "reason": "Thay đổi đơn hàng (màu sắc, kích thước, thêm mã giảm giá,...)",
+      "date_note": "Đã huỷ vào 18/12/2026"
+    },
+    {
+      "order_sn": "261217624DEM9D",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251208454242605",
+      "buyer": "phamhuuphuoc.bank",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo Sơ Mi Nam Dài Tay Form Relaxed Chất Liệu Flannel Mềm Mịn Trẻ Trung 010125321MF",
+          "variation": "Variation:#2,M [010125321MF 5036402732121]",
+          "sku": "010125321MF",
+          "qty": 1
+        }
+      ],
+      "amount": 155219.0,
+      "payment": "",
+      "reason": "Tôi muốn thay đổi sản phẩm (kích thước, màu sắc, số lượng…)",
+      "date_note": ""
+    },
+    {
+      "order_sn": "26121761BK070S",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251207621200921",
+      "buyer": "ducquanhoa789",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo khoác dạ nam măng tô sọc kiểu Hàn Quốc vintage phong cách lịch lãm cao cấp 030124064MFBS",
+          "variation": "Variation:Nâu cafe #2MF,L [030124064MFBS 5036402536354]",
+          "sku": "030124064MFBS",
+          "qty": 1
+        }
+      ],
+      "amount": 538230.0,
+      "payment": "",
+      "reason": "Tôi muốn thay đổi sản phẩm (kích thước, màu sắc, số lượng…)",
+      "date_note": ""
+    },
+    {
+      "order_sn": "2612175GJY7976",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251189615285478",
+      "buyer": "nmaihuong97",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Quần âu nam - Quần tây nam form slimfit cao cấp trẻ trung Ghi LD012 và Đen LD020123341MF",
+          "variation": "Variation:Ghi LD012,35 [LD012 020123341MF 5036402473161]",
+          "sku": "LD012",
+          "qty": 1
+        }
+      ],
+      "amount": 165615.0,
+      "payment": "",
+      "reason": "Đã hoàn tiền cho Người mua",
+      "date_note": ""
+    },
+    {
+      "order_sn": "26121636H9NK41",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251110102236289",
+      "buyer": "trungpharmacist",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Quần Jean nam Form Regular Ống Đứng MF020126002 Basic Trẻ trung Năng động",
+          "variation": "Variation:Xanh nhạt,M [MF020126002 5036402760032]",
+          "sku": "MF020126002",
+          "qty": 1
+        }
+      ],
+      "amount": 310752.0,
+      "payment": "",
+      "reason": "Chưa được Thanh Toán",
+      "date_note": ""
+    },
+    {
+      "order_sn": "2612163JQNUW0N",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251123201254421",
+      "buyer": "o_vtunlnk2",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo sơ mi nam dài tay form slimfit vải bamboo cao cấp mềm mịn thoáng mát 010125115MFD",
+          "variation": "Variation:AM162,41 [010125115MFD 5036402681054]",
+          "sku": "010125115MFD",
+          "qty": 1
+        }
+      ],
+      "amount": 185875.0,
+      "payment": "",
+      "reason": "Tôi không tìm thấy lý do hủy phù hợp",
+      "date_note": ""
+    },
+    {
+      "order_sn": "26121633487E0C",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251106443290636",
+      "buyer": "ca5xc9uz11",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo Sơ Mi Trắng Nam Form Classic Fit Chất Liệu Bamboo Cao Cấp 010126421MF 010126422MF",
+          "variation": "Variation:010126421-Nẹp Ẩn,XL [010126421MF 010126422MF 5036402826134]",
+          "sku": "010126421MF",
+          "qty": 1
+        }
+      ],
+      "amount": 209717.0,
+      "payment": "",
+      "reason": "Đã hoàn tiền cho Người mua",
+      "date_note": ""
+    },
+    {
+      "order_sn": "26121632RDKE9H",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251106046273841",
+      "buyer": "ca5xc9uz11",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo Sơ Mi Trắng Nam Form Classic Fit Chất Liệu Bamboo Cao Cấp 010126421MF 010126422MF",
+          "variation": "Variation:010126421-Nẹp Ẩn,XL [010126421MF 010126422MF 5036402826134]",
+          "sku": "010126421MF",
+          "qty": 1
+        }
+      ],
+      "amount": 209717.0,
+      "payment": "",
+      "reason": "Đã hoàn tiền cho Người mua",
+      "date_note": ""
+    },
+    {
+      "order_sn": "2612162R26HVVH",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251094563267473",
+      "buyer": "_w51luy_1t",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo Sơ Mi Trắng Nam Form Classic Fit Chất Liệu Bamboo Cao Cấp 010126421MF 010126422MF",
+          "variation": "Variation:010126422MF-Nẹp Liền,L [010126421MF 010126422MF 5036402826141]",
+          "sku": "010126421MF",
+          "qty": 1
+        }
+      ],
+      "amount": 287080.0,
+      "payment": "",
+      "reason": "Tôi muốn thay đổi sản phẩm (kích thước, màu sắc, số lượng…)",
+      "date_note": ""
+    },
+    {
+      "order_sn": "2612162K4AWWQH",
+      "order_url": "https://banhang.shopee.vn/portal/sale/order/251089266255601",
+      "buyer": "59ln8t5o07",
+      "group": "cancelled",
+      "items": [
+        {
+          "product_name": "Generos Áo Khoác Kaki Phối Cổ Nhung Form Regular Trẻ Trung Phong Cách Hàn Quốc 26371",
+          "variation": "Variation:#2 Nâu,XXL [030126371MF 5036402846996]",
+          "sku": "030126371MF",
+          "qty": 1
+        }
+      ],
+      "amount": 449279.0,
+      "payment": "",
+      "reason": "Đã hoàn tiền cho Người mua",
+      "date_note": ""
+    }
+  ],
+  "abandoned_cart": {
+    "scanned_at": "19/12/2026 08:49",
+    "buyer_count": 7,
+    "quota_remaining": "0/1",
+    "last_sent_at": "13:53 15-12-2026",
+    "auto_cancel_notice": "",
+    "create_url": "https://banhang.shopee.vn/portal/crm/broadcast/create/shopping-cart",
+    "broadcast_url": "https://banhang.shopee.vn/portal/crm/broadcast"
+  }
+}

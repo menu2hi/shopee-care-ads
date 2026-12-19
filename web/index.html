@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GENEROS — Shopee Care Ads Workbench</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ee4d2d'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-weight='800' fill='white' font-family='Arial'%3EG%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261217b" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-dot">G</span>
+        <div>
+          <div class="brand-title">GENEROS Care Ads</div>
+          <div class="brand-sub" id="dateRangeLabel">Đang tải dữ liệu...</div>
+        </div>
+      </div>
+      <span class="pill pill-safe" title="Tool chỉ đọc file & dữ liệu Shopee, không bao giờ tự thao tác sửa/xóa trên tài khoản">
+        ● CHỈ ĐỌC · AN TOÀN 100%
+      </span>
+      <span class="pill pill-kpi">KPI: ROAS ≥ 9.0 · ACOS ≤ 11,1%</span>
+    </div>
+    <div class="topbar-right">
+      <label class="select-wrap">
+        <span>Ngày báo cáo</span>
+        <select id="tagSelect"></select>
+      </label>
+      <button class="btn btn-secondary" id="btnReload" title="Đọc lại toàn bộ file Excel/CSV từ ổ D">↻ Đọc lại ổ D</button>
+      <button class="btn btn-secondary" id="btnBackupDrive" title="Đóng gói lại tool + toàn bộ care_state.json (ngân sách 37tr, nhật ký, ghi chú camp) và đồng bộ lên Google Drive">
+        ☁️ Lưu Drive
+      </button>
+      <button class="btn btn-secondary" id="btnRefreshInventory" title="Tải mới file tồn kho Thông tin Bán hàng từ Shopee Mass Update (~25s, chỉ đọc)">
+        📦 Tải Tồn Kho
+      </button>
+      <button class="btn btn-secondary" id="btnRefreshShopPlus" title="Quét nhanh chỉ riêng mục Shop+ Ads hôm nay (chế độ chỉ đọc)">
+        ⚡ Quét Shop+
+      </button>
+      <button class="btn btn-primary" id="btnSyncFull" title="Tự động tải PTBH (.xlsx) + Tổng quan Ads + toàn bộ file từng camp (.csv) + Tồn kho + Shop+ từ Shopee (chế độ chỉ đọc)">
+        ⬇ Tải Báo Cáo Hôm Nay
+      </button>
+    </div>
+  </header>
+
+  <div class="sync-banner hidden" id="syncBanner">
+    <div class="sync-banner-inner">
+      <div class="sync-banner-row">
+        <span id="syncBannerMsg">Đang tải dữ liệu từ Shopee...</span>
+        <b id="syncBannerPct">0%</b>
+      </div>
+      <div class="progress-track" style="margin-top:6px;"><div class="progress-fill" id="syncBannerBar" style="width:0%;background:#ee4d2d;"></div></div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" id="kpiStrip"></section>
+
+    <!-- 30-Second Morning Executive Brief -->
+    <section id="executiveBriefBox" style="margin-bottom:14px;"></section>
+
+    <!-- Tabs -->
+    <nav class="tabs" id="mainTabs">
+      <button class="tab active" data-tab="checklist">📋 Checklist Care <span class="tab-count" id="cntChecklist">0</span></button>
+      <button class="tab" data-tab="budget">💰 Ngân Sách &amp; Lãi Lỗ (P&amp;L)</button>
+      <button class="tab" data-tab="campaigns">🎯 Camp Sản Phẩm <span class="tab-count" id="cntCampaigns">0</span></button>
+      <button class="tab" data-tab="hourly">⏰ Khung Giờ (24h) <span class="tab-count" id="cntHourly">0</span></button>
+      <button class="tab" data-tab="scale">🚀 Scale & Hoàn Hủy <span class="tab-count" id="cntScale">0</span></button>
+      <button class="tab" data-tab="cskh">💬 CSKH & Giữ Đơn <span class="tab-count" id="cntCskh">0</span></button>
+      <button class="tab" data-tab="miner">⛏️ Đúc Từ Khóa (Cột D) <span class="tab-count" id="cntMiner">0</span></button>
+      <button class="tab" data-tab="shop_plus">🏪 Shop+ Ads <span class="tab-count" id="cntShopPlus">0</span></button>
+      <button class="tab" data-tab="ptbh">📊 PTBH & Đối Chiếu</button>
+      <button class="tab" data-tab="changelog">📝 Nhật Ký Care <span class="tab-count" id="cntLog">0</span></button>
+    </nav>
+
+    <!-- Tab Panels -->
+    <section class="panel active" id="panel-checklist"></section>
+    <section class="panel" id="panel-budget"></section>
+    <section class="panel" id="panel-campaigns"></section>
+    <section class="panel" id="panel-hourly"></section>
+    <section class="panel" id="panel-scale"></section>
+    <section class="panel" id="panel-cskh"></section>
+    <section class="panel" id="panel-miner"></section>
+    <section class="panel" id="panel-shop_plus"></section>
+    <section class="panel" id="panel-ptbh"></section>
+    <section class="panel" id="panel-changelog"></section>
+  </main>
+
+  <!-- Campaign Deep-Dive Slide-Over Drawer -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="drawer hidden" id="campaignDrawer">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-badges" id="drawerBadges"></div>
+        <h2 class="drawer-title" id="drawerTitle">Chi tiết chiến dịch</h2>
+      </div>
+      <div class="drawer-actions">
+        <a class="btn btn-primary btn-sm hidden" id="drawerOpenShopee" href="#" target="_blank" rel="noopener">Mở trên Shopee ↗</a>
+        <button class="btn btn-secondary btn-sm" id="drawerQuickLog">+ Ghi nhật ký</button>
+        <button class="btn-icon" id="drawerClose" title="Đóng">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="/static/app.js?v=20261217b"></script>
+</body>
+</html>

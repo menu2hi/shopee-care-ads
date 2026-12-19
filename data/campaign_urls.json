@@ -1,0 +1,230 @@
+{
+  "updated_at": "19/12/2026 08:27",
+  "campaigns": [
+    {
+      "id": "206514362",
+      "name": "áo khoác, áo gió",
+      "kind_path": "product/manual-mpd",
+      "is_manual": false,
+      "is_group": true,
+      "status": "Đang diễn ra",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual-mpd/206514362"
+    },
+    {
+      "id": "205933257",
+      "name": "áo sơ mi dài tay",
+      "kind_path": "product/manual-mpd",
+      "is_manual": false,
+      "is_group": true,
+      "status": "Đang diễn ra",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual-mpd/205933257"
+    },
+    {
+      "id": "207095871",
+      "name": "quần jean, casual",
+      "kind_path": "product/manual-mpd",
+      "is_manual": false,
+      "is_group": true,
+      "status": "Đang diễn ra",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual-mpd/207095871"
+    },
+    {
+      "id": "207198806",
+      "name": "Generos Áo Khoác Kaki Nam Cổ Đứng Form Relaxed Thiết Kế Cúc Bấm Khóa Kéo Trẻ Trung Phong Cách Thời Trang 26370MF",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Đang diễn ra",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207198806"
+    },
+    {
+      "id": "207092896",
+      "name": "quần short",
+      "kind_path": "product/manual-mpd",
+      "is_manual": false,
+      "is_group": true,
+      "status": "Đang diễn ra",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual-mpd/207092896"
+    },
+    {
+      "id": "207216167",
+      "name": "Generos Bộ nỉ thể thao nam bộ nam dài tay thu đông chất cotton co giãn nhẹ giữ nhiệt tốt MF060125001",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Đang diễn ra",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207216167"
+    },
+    {
+      "id": "207090227",
+      "name": "quần âu",
+      "kind_path": "product/manual-mpd",
+      "is_manual": false,
+      "is_group": true,
+      "status": "Đang diễn ra",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual-mpd/207090227"
+    },
+    {
+      "id": "207214666",
+      "name": "Generos Quần Kaki Nam Dáng Suông Ống Đứng Chất Liệu Kaki Cotton Cao Cấp 020125363MF [2]",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Tạm dừng",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207214666"
+    },
+    {
+      "id": "207147941",
+      "name": "Generos Áo Sơ Mi Trắng Nam Form Classic Fit Chất Liệu Bamboo Cao Cấp 010126421MF 010126422MF [18]",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Tạm dừng",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207147941"
+    },
+    {
+      "id": "207212623",
+      "name": "Generos Quần âu nam - Quần tây nam form slimfit cao cấp trẻ trung Ghi LD012 và Đen LD020123341MF [2]",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Tạm dừng",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207212623"
+    },
+    {
+      "id": "207226043",
+      "name": "Generos Áo thun dài tay nam form regular cố cúc cổ tàu vải cotton mềm mịn thoáng mát MF140125356",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Đang diễn ra",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207226043"
+    },
+    {
+      "id": "207250094",
+      "name": "Generos Quần âu nam cạp trượt form slimfit thoáng mát co giãn nhẹ 020124228MF",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Đang diễn ra",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207250094"
+    },
+    {
+      "id": "207440205",
+      "name": "Generos Áo Khoác Cổ Bẻ Cài Cúc Dài Tay Form Regular Trẻ Trung Phong Cách Hàn Quốc 26375 [2]",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Tạm dừng",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207440205"
+    },
+    {
+      "id": "207224121",
+      "name": "Generos Quần jogger thể thao nam vải gió cao cấp, cạp chun linh hoạt vận động thoải mái 020124352MF [3]",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Tạm dừng",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207224121"
+    },
+    {
+      "id": "207218129",
+      "name": "Generos Áo Khoác Cổ Bẻ Cài Cúc Dài Tay Form Regular Trẻ Trung Phong Cách Hàn Quốc 26375",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Tạm dừng",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207218129"
+    },
+    {
+      "id": "207091896",
+      "name": "áo sơ mi ngắn tay",
+      "kind_path": "product/manual-mpd",
+      "is_manual": false,
+      "is_group": true,
+      "status": "Tạm dừng",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual-mpd/207091896"
+    },
+    {
+      "id": "207221131",
+      "name": "Generos Áo Sơ Mi Nam Dài Tay Form Relaxed Chất Liệu Flannel Mềm Mịn Trẻ Trung 010125321MF [2]",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Tạm dừng",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207221131"
+    },
+    {
+      "id": "207096853",
+      "name": "áo ngắn tay không phải sơ mi",
+      "kind_path": "product/manual-mpd",
+      "is_manual": false,
+      "is_group": true,
+      "status": "Tạm dừng",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual-mpd/207096853"
+    },
+    {
+      "id": "207257012",
+      "name": "Generos Quần Âu Nam Form Regular Ống Đứng Basic Phong Cách Trẻ Trung Thanh Lịch Có Cạp Điều Chỉnh 020126140MFCL",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Tạm dừng",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207257012"
+    },
+    {
+      "id": "207538744",
+      "name": "Generos Áo Khoác Kaki Phối Cổ Nhung Form Regular Trẻ Trung Phong Cách Hàn Quốc 26371",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Đang diễn ra",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207538744"
+    },
+    {
+      "id": "207502188",
+      "name": "Generos Áo Sơ Mi Trắng Nam Form Classic Fit Chất Liệu Bamboo Cao Cấp 010126421MF 010126422MF [19]",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Đang diễn ra",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207502188"
+    },
+    {
+      "id": "207544949",
+      "name": "Generos Quần âu nam - Quần tây nam form slimfit cao cấp trẻ trung Ghi LD012 và Đen LD020123341MF [3]",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Đang diễn ra",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207544949"
+    },
+    {
+      "id": "207538256",
+      "name": "Generos Áo Sơ Mi Nam Dài Tay Form Relaxed Chất Liệu Flannel Mềm Mịn Trẻ Trung 010125321MF [3]",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Đang diễn ra",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207538256"
+    },
+    {
+      "id": "207538258",
+      "name": "Generos Quần jogger thể thao nam vải gió cao cấp, cạp chun linh hoạt vận động thoải mái 020124352MF [4]",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Tạm dừng",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207538258"
+    },
+    {
+      "id": "207780710",
+      "name": "Generos Quần Jean nam Form Regular Ống Đứng MF020126002 Basic Trẻ trung Năng động [2]",
+      "kind_path": "product/manual",
+      "is_manual": true,
+      "is_group": false,
+      "status": "Đang diễn ra",
+      "url": "https://banhang.shopee.vn/portal/marketing/pas/product/manual/207780710"
+    }
+  ]
+}

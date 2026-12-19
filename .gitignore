@@ -1,0 +1,13 @@
+.venv/
+.chrome-profile/
+.tmp_downloads/
+__pycache__/
+*.pyc
+*.pyo
+*.log
+*.xlsx
+*.xls
+*.csv
+*.zip
+shopee-data/
+.pytest_cache/
