@@ -590,8 +590,40 @@ function renderBudget() {
     </div>`
     : "";
 
+  const sum = state.data.summary || {};
+  const rap = sum.real_acos_plan || {};
+  const realAcosPlanHtml = `
+    <div class="card" style="border-color:${Number(sum.real_acos_pct || 0) <= Number(sum.target_real_acos_pct || 11) ? "#86efac" : "#fca5a5"};">
+      <div class="card-head" style="margin-bottom:8px;">
+        <div>
+          <h3 class="card-title">🎯 Phương Án Kéo ACOS Thực Về ≤ ${sum.target_real_acos_pct || 11}% (2 Đòn Bẩy Song Song)</h3>
+          <p class="card-desc">Hiện tại ACOS Thực là <b>${fmtPct(sum.real_acos_pct || 0)}</b> (đã gồm ${sum.ads_vat_pct ?? 8}% VAT nạp Ads và ${fmtPct(sum.ptbh_loss_rate_pct || 0)} Hủy/Hoàn PTBH).</p>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;">
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;">
+          <div style="font-weight:800;font-size:12.5px;margin-bottom:4px;">1️⃣ Đòn bẩy Ads (Kéo ROAS tổng ${fmtRoas(sum.ads_roas)} → ≥ ${fmtRoas(sum.target_roas_for_11_pct)})</div>
+          <div style="font-size:12px;line-height:1.5;">
+            • <span class="pill pill-emerald">≥ ${fmtRoas(sum.target_roas_for_11_pct)}: ${rap.pass_real_11_count ?? 0} camp</span> — Đạt ACOS Thực ≤ 11% (ưu tiên dồn ngân sách / Scale).<br>
+            • <span class="pill pill-warning">9.0–${fmtRoas(sum.target_roas_for_11_pct)}: ${rap.buffer_9_to_real_count ?? 0} camp</span> — Vùng đệm (giữ ngân sách vừa, ép bid/lọc từ khóa đốt).<br>
+            • <span class="pill pill-danger">&lt; 9.0: ${rap.below_9_count ?? 0} camp</span> — Ưu tiên xử lý gấp (ép bid 720đ / lọc mã lẻ size / tắt kênh lỗ).
+          </div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;">
+          <div style="font-weight:800;font-size:12.5px;margin-bottom:4px;">2️⃣ Đòn bẩy Giữ Đơn / PTBH (Hủy+Hoàn hiện ${fmtPct(sum.ptbh_loss_rate_pct || 0)})</div>
+          <div style="font-size:12px;line-height:1.5;">
+            • Giữ đơn kéo Hủy+Hoàn xuống <b>20%</b> → Trần ROAS cần giữ hạ còn <b>≥ ${fmtRoas(rap.roas_needed_if_loss_20_pct || 0)}</b>.<br>
+            • Kéo Hủy+Hoàn xuống <b>18%</b> → Trần ROAS cần giữ chỉ còn <b>≥ ${fmtRoas(rap.roas_needed_if_loss_18_pct || 0)}</b>.<br>
+            • Giảm Hủy/Hoàn giúp nhẹ áp lực ép bid và giữ được sản lượng đơn tốt hơn.
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
   panel.innerHTML = `
     ${renderShopPnlCard()}
+    ${realAcosPlanHtml}
     ${intradayCardHtml}
     <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));">
       <div class="kpi-card">
@@ -1564,7 +1596,18 @@ function renderCampaigns() {
                     ${c.shopee_url ? `<a class="pill pill-kpi" href="${esc(c.shopee_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="text-decoration:none;">Mở Shopee ↗</a>` : ""}
                   </div>
                 </td>
-                <td><span class="pill pill-${esc(c.kpi.tone)}">${esc(c.kpi.badge)}</span></td>
+                <td>
+                  <span class="pill pill-${esc(c.kpi.tone)}">${esc(c.kpi.badge)}</span>
+                  ${
+                    c.real_acos_tier === "PASS_REAL_11"
+                      ? `<div style="margin-top:3px;"><span class="pill pill-emerald" style="font-size:10px;">✅ ACOS thực ${fmtPct(c.real_acos_pct)} ≤ 11%</span></div>`
+                      : c.real_acos_tier === "BUFFER_9_TO_REAL"
+                      ? `<div style="margin-top:3px;"><span class="pill pill-warning" style="font-size:10px;">⚡ Đệm (ACOS thực ${fmtPct(c.real_acos_pct)})</span></div>`
+                      : c.real_acos_tier === "BELOW_9"
+                      ? `<div style="margin-top:3px;"><span class="pill pill-danger" style="font-size:10px;">🔻 Kéo ACOS thực tăng</span></div>`
+                      : ""
+                  }
+                </td>
                 <td class="num"><b>${fmtVnd(c.cost)}</b><br><span class="text-muted">${fmtNum(c.conversions)} đơn</span></td>
                 <td class="num">${fmtVnd(c.revenue)}<br><span class="text-muted">${c.revenue > 0 ? `ACOS ${fmtPct(c.acos_pct)}` : "-"}</span></td>
                 <td class="num roas-strong ${roasClass(c.roas, c.cost)}">${fmtRoas(c.roas)}</td>

@@ -2879,36 +2879,51 @@ def _build_executive_brief(
 
     bullets: list[dict[str, str]] = []
 
-    # 1. Tổng quan KPI, Pace & Thực thu P&L
+    # 1. Tổng quan KPI, Pace & Thực thu P&L (đồng bộ ACOS Thực sau 8% VAT + Hoàn/Hủy PTBH)
     r7_part = (
         f", {recent_7d['days_span']} ngày qua ROAS {recent_7d['ads_roas']:.2f}"
         if recent_7d.get("available")
         else ""
     )
-    kpi_gap = "ĐẠT KPI" if m_roas >= target_roas else f"thiếu {target_roas - m_roas:.2f} để chạm KPI 9.0"
+    real_acos = float(summary.get("real_acos_pct") or m_acos)
+    target_real_acos = float(summary.get("target_real_acos_pct") or 11.0)
+    target_shopee_acos = float(summary.get("target_shopee_acos_for_11_pct") or 11.0)
+    target_roas_real = float(summary.get("target_roas_for_11_pct") or target_roas)
+    loss_pct = float(summary.get("ptbh_loss_rate_pct") or 0.0)
+    shop_net_rev = float(summary.get("shop_net_revenue") or shop_rev)
+    bud_tot_vat = float(pace_and_budget.get("monthly_ads_budget_with_vat") or bud_tot)
+    bud_rem_vat = float(pace_and_budget.get("budget_remaining_with_vat") or bud_rem)
+    real_ok = real_acos <= target_real_acos
+    kpi_gap = (
+        f"ĐẠT ACOS Thực ≤ {target_real_acos:.0f}%"
+        if real_ok
+        else f"VƯỢT ACOS Thực {target_real_acos:.0f}% (cần ROAS ≥ {target_roas_real:.2f} / ACOS Shopee ≤ {target_shopee_acos:.2f}%)"
+    )
     pnl_part = ""
     if shop_pnl and shop_pnl.get("shop_revenue", 0) > 0:
         if shop_pnl.get("has_cogs"):
             be_s = f", ROAS hòa vốn {shop_pnl['breakeven_roas_ads']:.2f}" if shop_pnl.get("breakeven_roas_ads") else ""
+            r_np = float(shop_pnl.get("realized_net_profit", shop_pnl["net_profit"]))
+            r_np_pct = float(shop_pnl.get("realized_net_profit_pct", shop_pnl["net_profit_pct"]))
             pnl_part = (
-                f" Lãi ròng sau phí sàn/Live/thuế/12,7k/đơn, Ads & Giá vốn: "
-                f"{shop_pnl['net_profit'] / 1e6:.1f}tr ({shop_pnl['net_profit_pct']:.1f}% DT{be_s})."
+                f" Lãi ròng thực nhận (sau Hủy/Hoàn, phí sàn, Ads+VAT & Giá vốn): "
+                f"{r_np / 1e6:.1f}tr ({r_np_pct:.1f}% DT thực{be_s})."
             )
         else:
-            list_s = f" (~{shop_pnl['net_pct_of_list']:.1f}% giá niêm yết)" if shop_pnl.get("net_pct_of_list") is not None else ""
+            r_nbc = float(shop_pnl.get("realized_net_before_cogs", shop_pnl["net_before_cogs"]))
             pnl_part = (
-                f" Thực thu sau phí sàn 30,6% + Live + thuế + 12,7k/đơn & Ads: "
-                f"{shop_pnl['net_before_cogs'] / 1e6:.1f}tr ({shop_pnl['net_before_cogs_pct']:.1f}% DT{list_s}, trước giá vốn)."
+                f" Thực thu sau Hủy/Hoàn, phí sàn & Ads+VAT: "
+                f"{r_nbc / 1e6:.1f}tr (trước giá vốn)."
             )
     b1_text = (
-        f"ROAS tháng {m_roas:.2f} (ACOS {m_acos:.1f}% — {kpi_gap}){r7_part}. "
-        f"Doanh số đạt {shop_rev / 1e6:.1f}tr / {rev_target / 1e6:.0f}tr (cần {needed_daily / 1e6:.1f}tr/ngày); "
-        f"ngân sách {bud_tot / 1e6:.0f}tr còn {bud_rem / 1e6:.1f}tr.{pnl_part}"
+        f"ACOS Thực {real_acos:.2f}% (ACOS Shopee {m_acos:.1f}% · ROAS {m_roas:.2f}) — {kpi_gap}{r7_part}. "
+        f"Doanh số PTBH {shop_rev / 1e6:.1f}tr / {rev_target / 1e6:.0f}tr, thực nhận {shop_net_rev / 1e6:.1f}tr (Hủy+Hoàn -{loss_pct:.1f}%, cần {needed_daily / 1e6:.1f}tr/ngày); "
+        f"ngân sách {bud_tot / 1e6:.0f}tr (~{bud_tot_vat / 1e6:.1f}tr gồm VAT) còn {bud_rem / 1e6:.1f}tr ({bud_rem_vat / 1e6:.1f}tr thực).{pnl_part}"
     )
     bullets.append({
         "icon": "📊",
         "label": "Tổng quan, Pace & P&L",
-        "tone": "success" if m_roas >= target_roas else "warning",
+        "tone": "success" if real_ok else "warning",
         "text": b1_text,
     })
 
@@ -3902,7 +3917,47 @@ def build_dashboard_payload(
     realize_factor = max(0.1, 1.0 - loss_rate_pct / 100.0)
     target_real_acos_pct = 11.0
     target_shopee_acos_for_11_pct = target_real_acos_pct * realize_factor / vat_mult
+    target_roas_for_11_pct = (100.0 / target_shopee_acos_for_11_pct) if target_shopee_acos_for_11_pct > 0 else 0.0
     real_acos_pct = total_ads_acos * vat_mult / realize_factor
+
+    # Annotate each campaign with Real ACOS tier (2-tier: 9.0 floor vs Real ACOS 11% ceiling)
+    min_test_spend = float(rules.get("min_test_spend_vnd", 200000))
+    pass_real_11_camps: list[str] = []
+    buffer_9_to_real_camps: list[str] = []
+    below_9_camps: list[str] = []
+    for c in campaigns_merged:
+        c_acos = float(c.get("acos_pct") or 0.0)
+        c_roas = float(c.get("roas") or 0.0)
+        c_cost = float(c.get("cost") or 0.0)
+        c["real_acos_pct"] = round(c_acos * vat_mult / realize_factor, 2) if c_acos > 0 else 0.0
+        if not c.get("is_effectively_active") or c_cost < min_test_spend:
+            c["real_acos_tier"] = "WAIT"
+        elif c_roas >= target_roas_for_11_pct:
+            c["real_acos_tier"] = "PASS_REAL_11"
+            pass_real_11_camps.append(c.get("sku_hint") or c["campaign_name"][:22])
+        elif c_roas >= float(rules.get("target_roas", 9.0)):
+            c["real_acos_tier"] = "BUFFER_9_TO_REAL"
+            buffer_9_to_real_camps.append(f"{c.get('sku_hint') or c['campaign_name'][:20]} ({c_roas:.2f})")
+        else:
+            c["real_acos_tier"] = "BELOW_9"
+            below_9_camps.append(f"{c.get('sku_hint') or c['campaign_name'][:20]} ({c_roas:.2f})")
+
+    if real_acos_pct > target_real_acos_pct and buffer_9_to_real_camps:
+        checklist.append({
+            "id": f"real_acos_buffer_{tag}",
+            "priority": "P2_OPTIMIZE",
+            "category": "ACOS Thực 11%",
+            "target": f"{len(buffer_9_to_real_camps)} camp vùng đệm 9.0–{target_roas_for_11_pct:.2f}",
+            "title": f"ACOS Thực đang {real_acos_pct:.2f}% (> 11%): {len(buffer_9_to_real_camps)} camp đạt ROAS ≥ 9.0 nhưng chưa tới mốc {target_roas_for_11_pct:.2f}",
+            "action": f"Giữ ngân sách vừa phải (không dồn mạnh), ép bid nhẹ & lọc từ khóa đốt ở: {', '.join(buffer_9_to_real_camps[:5])}{'…' if len(buffer_9_to_real_camps) > 5 else ''}.",
+            "nav_tab": "campaigns",
+            "camp_id": "",
+            "shopee_url": "",
+        })
+        checklist.sort(key=lambda x: prio_order.get(x["priority"], 9))
+
+    roas_if_loss_20 = round(100.0 / (target_real_acos_pct * 0.80 / vat_mult), 2)
+    roas_if_loss_18 = round(100.0 / (target_real_acos_pct * 0.82 / vat_mult), 2)
 
     summary_out = {
         "shop_revenue": shop_rev,
@@ -3926,7 +3981,14 @@ def build_dashboard_payload(
         "real_acos_pct": round(real_acos_pct, 2),
         "target_real_acos_pct": target_real_acos_pct,
         "target_shopee_acos_for_11_pct": round(target_shopee_acos_for_11_pct, 2),
-        "target_roas_for_11_pct": round((100.0 / target_shopee_acos_for_11_pct) if target_shopee_acos_for_11_pct > 0 else 0.0, 2),
+        "target_roas_for_11_pct": round(target_roas_for_11_pct, 2),
+        "real_acos_plan": {
+            "pass_real_11_count": len(pass_real_11_camps),
+            "buffer_9_to_real_count": len(buffer_9_to_real_camps),
+            "below_9_count": len(below_9_camps),
+            "roas_needed_if_loss_20_pct": roas_if_loss_20,
+            "roas_needed_if_loss_18_pct": roas_if_loss_18,
+        },
         "ads_rev_share_pct": round(ads_rev_share, 1),
         "tacos_pct": round(tac_pct, 2),
         "real_tacos_pct": shop_pnl.get("real_tacos_pct", 0.0),
