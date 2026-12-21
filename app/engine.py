@@ -1089,11 +1089,12 @@ def analyze_hourly_snapshot(
 
 
 def default_pnl_settings(root_dir: Path | None = None) -> dict[str, Any]:
-    """Default Generos Shopee operating fee structure (30.6% platform, +3% Live, 1.5% tax, 5.7k+7k/order)."""
+    """Default Generos Shopee operating fee structure (30.6% platform, +3% Live, 1.5% tax, 8% Ads VAT, 5.7k+7k/order)."""
     base = {
         "platform_fee_pct": 30.6,
         "livestream_extra_fee_pct": 3.0,
         "tax_pct": 1.5,
+        "ads_vat_pct": 8.0,
         "fixed_order_fee_vnd": 5700.0,
         "packaging_fee_vnd": 7000.0,
         "cogs_mode": "pct_list_price",  # "pct_list_price" | "pct_revenue"
@@ -1115,7 +1116,7 @@ def normalize_pnl_settings(raw: dict[str, Any] | None, root_dir: Path | None = N
     if not isinstance(raw, dict):
         return base
     out = dict(base)
-    for k in ("platform_fee_pct", "livestream_extra_fee_pct", "tax_pct", "fixed_order_fee_vnd", "packaging_fee_vnd", "cogs_pct"):
+    for k in ("platform_fee_pct", "livestream_extra_fee_pct", "tax_pct", "ads_vat_pct", "fixed_order_fee_vnd", "packaging_fee_vnd", "cogs_pct"):
         if k in raw and raw[k] is not None:
             try:
                 out[k] = max(0.0, float(raw[k]))
@@ -1302,11 +1303,25 @@ def _compute_shop_pnl(
     shop_aov = float(confirmed.get("aov") or 0.0) or ((shop_rev / shop_orders) if shop_orders > 0 else 0.0)
     live_rev = float(tc.get("live_revenue") or 0.0)
 
+    cancelled_orders = float(confirmed.get("cancelled_orders") or 0.0)
+    cancelled_revenue = float(confirmed.get("cancelled_revenue") or 0.0)
+    returned_orders = float(confirmed.get("returned_orders") or 0.0)
+    returned_revenue = float(confirmed.get("returned_revenue") or 0.0)
+    ptbh_loss_revenue = cancelled_revenue + returned_revenue
+    ptbh_loss_rate_pct = (ptbh_loss_revenue / shop_rev * 100.0) if shop_rev > 0 else 0.0
+    shop_net_revenue = max(0.0, shop_rev - ptbh_loss_revenue)
+    shop_net_orders = max(0.0, shop_orders - cancelled_orders - returned_orders)
+
     plat_pct = float(pnl_cfg["platform_fee_pct"])
     live_pct = float(pnl_cfg["livestream_extra_fee_pct"])
     tax_pct = float(pnl_cfg["tax_pct"])
+    ads_vat_pct = float(pnl_cfg.get("ads_vat_pct", 8.0))
     fixed_ord = float(pnl_cfg["fixed_order_fee_vnd"])
     pack_ord = float(pnl_cfg["packaging_fee_vnd"])
+
+    ads_vat_fee = total_ads_cost * (ads_vat_pct / 100.0)
+    ads_cost_with_vat = total_ads_cost + ads_vat_fee
+    real_tacos_pct = (ads_cost_with_vat / shop_net_revenue * 100.0) if shop_net_revenue > 0 else 0.0
 
     platform_fee = shop_rev * (plat_pct / 100.0)
     livestream_extra_fee = live_rev * (live_pct / 100.0)
@@ -1353,6 +1368,19 @@ def _compute_shop_pnl(
     net_profit_pct = (net_profit / shop_rev * 100.0) if shop_rev > 0 else 0.0
     ads_pct_of_shop_rev = (total_ads_cost / shop_rev * 100.0) if shop_rev > 0 else 0.0
 
+    net_ratio = (shop_net_revenue / shop_rev) if shop_rev > 0 else 1.0
+    realized_live_rev = live_rev * net_ratio
+    realized_operating_fees = (
+        shop_net_revenue * (plat_pct / 100.0)
+        + realized_live_rev * (live_pct / 100.0)
+        + shop_net_revenue * (tax_pct / 100.0)
+        + shop_net_orders * (fixed_ord + pack_ord)
+    )
+    realized_cogs_vnd = estimated_shop_cogs * net_ratio
+    realized_net_before_cogs = shop_net_revenue - realized_operating_fees - ads_cost_with_vat
+    realized_net_profit = shop_net_revenue - realized_operating_fees - realized_cogs_vnd - ads_cost_with_vat
+    realized_net_profit_pct = (realized_net_profit / shop_net_revenue * 100.0) if shop_net_revenue > 0 else 0.0
+
     # Breakeven ROAS for an incremental Ads order (non-live: 30.6% + 1.5% + 12.7k/order + COGS)
     breakeven_roas_ads = None
     breakeven_acos_pct = None
@@ -1380,7 +1408,24 @@ def _compute_shop_pnl(
         "total_operating_fees": round(total_operating_fees, 0),
         "effective_fee_pct": round(effective_fee_pct, 2),
         "ads_cost": round(total_ads_cost, 0),
+        "ads_vat_pct": round(ads_vat_pct, 2),
+        "ads_vat_fee": round(ads_vat_fee, 0),
+        "ads_cost_with_vat": round(ads_cost_with_vat, 0),
         "ads_pct_of_shop_rev": round(ads_pct_of_shop_rev, 2),
+        "cancelled_orders": int(round(cancelled_orders)),
+        "cancelled_revenue": round(cancelled_revenue, 0),
+        "returned_orders": int(round(returned_orders)),
+        "returned_revenue": round(returned_revenue, 0),
+        "ptbh_loss_revenue": round(ptbh_loss_revenue, 0),
+        "ptbh_loss_rate_pct": round(ptbh_loss_rate_pct, 2),
+        "shop_net_revenue": round(shop_net_revenue, 0),
+        "shop_net_orders": int(round(shop_net_orders)),
+        "real_tacos_pct": round(real_tacos_pct, 2),
+        "realized_operating_fees": round(realized_operating_fees, 0),
+        "realized_cogs_vnd": round(realized_cogs_vnd, 0),
+        "realized_net_before_cogs": round(realized_net_before_cogs, 0),
+        "realized_net_profit": round(realized_net_profit, 0),
+        "realized_net_profit_pct": round(realized_net_profit_pct, 1),
         "contrib_before_cogs_and_ads": round(contrib_before_cogs_and_ads, 0),
         "contrib_before_cogs_pct": round((contrib_before_cogs_and_ads / shop_rev * 100.0) if shop_rev > 0 else 0.0, 1),
         "net_before_cogs": round(net_before_cogs, 0),
@@ -2171,6 +2216,7 @@ def compute_pace_and_budget(
     ads_cost: float,
     ads_roas: float,
     ads_acos_pct: float,
+    ads_vat_pct: float = 8.0,
 ) -> dict[str, Any]:
     """Compute 300tr monthly revenue pace + 37tr editable budget utilization & surplus."""
     cur_day = int(tag[:2])
@@ -2255,6 +2301,8 @@ def compute_pace_and_budget(
         "monthly_revenue_target": rev_target,
         "daily_revenue_target": daily_rev_target,
         "monthly_ads_budget": monthly_budget,
+        "ads_vat_pct": round(ads_vat_pct, 2),
+        "monthly_ads_budget_with_vat": round(monthly_budget * (1.0 + ads_vat_pct / 100.0), 0),
         "sum_allocated": sum_allocated,
         "allocation_diff": monthly_budget - sum_allocated,
         "shop_revenue": shop_rev,
@@ -2265,10 +2313,12 @@ def compute_pace_and_budget(
         "needed_daily_rev": round(needed_daily_rev, 0),
         "projected_month_rev": round(projected_month_rev, 0),
         "effective_spent": effective_spent,
+        "effective_spent_with_vat": round(effective_spent * (1.0 + ads_vat_pct / 100.0), 0),
         "logged_total_actual": logged_total_actual,
         "today_estimated_spend": round(today_estimated_spend, 0),
         "logged_surplus": round(logged_surplus, 0),
         "budget_remaining": round(budget_remaining, 0),
+        "budget_remaining_with_vat": round(budget_remaining * (1.0 + ads_vat_pct / 100.0), 0),
         "budget_used_pct": budget_used_pct,
         "avg_remaining_daily_budget": round(avg_remaining_daily_budget, 0),
         "budget_needed_at_roas9": round(budget_needed_at_roas9, 0),
@@ -3720,6 +3770,7 @@ def build_dashboard_payload(
         ads_cost=total_ads_cost,
         ads_roas=total_ads_roas,
         ads_acos_pct=total_ads_acos,
+        ads_vat_pct=float(pnl_cfg.get("ads_vat_pct", 8.0)),
     )
 
     # 6. 24h Delta Tracker (Today minus Yesterday MTD)
@@ -3845,18 +3896,40 @@ def build_dashboard_payload(
         },
     }
 
+    ads_vat_pct = float(pnl_cfg.get("ads_vat_pct", 8.0))
+    vat_mult = 1.0 + ads_vat_pct / 100.0
+    loss_rate_pct = float(shop_pnl.get("ptbh_loss_rate_pct") or 0.0)
+    realize_factor = max(0.1, 1.0 - loss_rate_pct / 100.0)
+    target_real_acos_pct = 11.0
+    target_shopee_acos_for_11_pct = target_real_acos_pct * realize_factor / vat_mult
+    real_acos_pct = total_ads_acos * vat_mult / realize_factor
+
     summary_out = {
         "shop_revenue": shop_rev,
+        "shop_net_revenue": shop_pnl.get("shop_net_revenue", shop_rev),
+        "cancelled_orders": shop_pnl.get("cancelled_orders", 0),
+        "cancelled_revenue": shop_pnl.get("cancelled_revenue", 0.0),
+        "returned_orders": shop_pnl.get("returned_orders", 0),
+        "returned_revenue": shop_pnl.get("returned_revenue", 0.0),
+        "ptbh_loss_revenue": shop_pnl.get("ptbh_loss_revenue", 0.0),
+        "ptbh_loss_rate_pct": round(loss_rate_pct, 2),
         "shop_orders": ptbh_confirmed.get("orders", 0.0),
         "shop_aov": ptbh_confirmed.get("aov", 0.0),
         "shop_cr_pct": ptbh_confirmed.get("cr_pct", 0.0),
         "ads_cost": total_ads_cost,
+        "ads_vat_pct": round(ads_vat_pct, 2),
+        "ads_cost_with_vat": shop_pnl.get("ads_cost_with_vat", total_ads_cost * vat_mult),
         "ads_revenue": total_ads_rev,
         "ads_orders": total_ads_orders,
         "ads_roas": round(total_ads_roas, 2),
         "ads_acos_pct": round(total_ads_acos, 2),
+        "real_acos_pct": round(real_acos_pct, 2),
+        "target_real_acos_pct": target_real_acos_pct,
+        "target_shopee_acos_for_11_pct": round(target_shopee_acos_for_11_pct, 2),
+        "target_roas_for_11_pct": round((100.0 / target_shopee_acos_for_11_pct) if target_shopee_acos_for_11_pct > 0 else 0.0, 2),
         "ads_rev_share_pct": round(ads_rev_share, 1),
         "tacos_pct": round(tac_pct, 2),
+        "real_tacos_pct": shop_pnl.get("real_tacos_pct", 0.0),
         "tier_counts": {
             "SCALE": tier_counts["SCALE"],
             "KEEP": tier_counts["KEEP"],

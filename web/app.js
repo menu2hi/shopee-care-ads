@@ -186,13 +186,20 @@ function renderKpiStrip() {
   document.getElementById("cntShopPlus").textContent = (state.data.shop_plus?.active_campaigns || []).length;
   document.getElementById("cntLog").textContent = (state.data.changelog || []).length;
 
+  const realAcos = Number(s.real_acos_pct || 0);
+  const targetRealAcos = Number(s.target_real_acos_pct || 11.0);
+  const realAcosOk = realAcos <= targetRealAcos;
+  const realAcosColor = realAcosOk ? "#16a34a" : realAcos <= 14 ? "#d97706" : "#dc2626";
+  const vatPct = Number(s.ads_vat_pct ?? pb.ads_vat_pct ?? 8.0);
+  const vatLabel = vatPct.toFixed(1).replace(".0", "");
+
   document.getElementById("kpiStrip").innerHTML = `
     <div class="kpi-card">
-      <div class="kpi-label">ROAS Tổng Ads vs KPI ${target.toFixed(1)}</div>
-      <div class="kpi-val" style="color:${roasColor}">${fmtRoas(s.ads_roas)}</div>
+      <div class="kpi-label">ROAS ${fmtRoas(s.ads_roas)} · ACOS Thực vs ≤ ${targetRealAcos}%</div>
+      <div class="kpi-val" style="color:${realAcosColor}">${fmtPct(realAcos)} <span style="font-size:12px;font-weight:700;color:#64748b">thực tế</span></div>
       <div class="kpi-sub">
-        <span>ACOS: <b>${fmtPct(s.ads_acos_pct)}</b> (KPI ≤ 11,1%)</span>
-        <span>${s.ads_roas >= target ? "Đạt KPI" : `Thiếu ${(target - s.ads_roas).toFixed(2)}`}</span>
+        <span>ACOS Shopee: <b>${fmtPct(s.ads_acos_pct)}</b></span>
+        <span>Trần giữ ≤ <b>${fmtPct(s.target_shopee_acos_for_11_pct)}</b> (ROAS ≥ <b>${fmtRoas(s.target_roas_for_11_pct)}</b>)</span>
       </div>
       ${
         r7.available
@@ -208,17 +215,20 @@ function renderKpiStrip() {
       <div class="kpi-label">Pace Doanh Số Tháng (${Math.round((pb.monthly_revenue_target || 3e8) / 1e6)}tr)</div>
       <div class="kpi-val">${fmtVnd(s.shop_revenue)}</div>
       <div class="kpi-sub">
+        <span>Thực nhận sau Hủy/Hoàn: <b class="text-emerald">${fmtVnd(s.shop_net_revenue || s.shop_revenue)}</b> (-${fmtPct(s.ptbh_loss_rate_pct || 0)})</span>
+      </div>
+      <div class="kpi-sub">
         <span>TB: <b>${fmtVnd(pb.avg_daily_rev)}/ngày</b></span>
         <span class="text-danger">Cần: <b>${fmtVnd(pb.needed_daily_rev)}/ngày</b></span>
       </div>
       <div class="progress-track"><div class="progress-fill" style="width:${revPct}%;background:#2563eb"></div></div>
     </div>
     <div class="kpi-card" style="cursor:pointer" id="kpiCardBudget" title="Bấm để chỉnh sửa ngân sách tháng">
-      <div class="kpi-label">Ngân Sách Ads Tháng (${(Number(pb.monthly_ads_budget || 37e6) / 1e6).toFixed(1).replace(".0", "")}tr)</div>
+      <div class="kpi-label">Ngân Sách Ads (${(Number(pb.monthly_ads_budget || 37e6) / 1e6).toFixed(1).replace(".0", "")}tr · ~${(Number(pb.monthly_ads_budget_with_vat || 39.96e6) / 1e6).toFixed(1).replace(".0", "")}tr thực)</div>
       <div class="kpi-val">${fmtVnd(pb.budget_remaining)} <span style="font-size:12px;font-weight:600;color:#6b7280">còn lại</span></div>
       <div class="kpi-sub">
-        <span>Đã tiêu: <b>${fmtVnd(pb.effective_spent)}</b> (${budgetPct}%)</span>
-        <span class="text-emerald">Dư địa 1–8: <b>+${fmtVnd(pb.logged_surplus)}</b></span>
+        <span>Tiêu: <b>${fmtVnd(pb.effective_spent)}</b> (${fmtVnd(pb.effective_spent_with_vat)} +${vatLabel}% VAT)</span>
+        <span class="text-emerald">Còn thực: <b>${fmtVnd(pb.budget_remaining_with_vat)}</b></span>
       </div>
       <div class="progress-track"><div class="progress-fill" style="width:${budgetPct}%;background:#ee4d2d"></div></div>
     </div>
@@ -226,7 +236,7 @@ function renderKpiStrip() {
       <div class="kpi-label">Doanh Số Ads (Ghi nhận 7 ngày)</div>
       <div class="kpi-val">${fmtVnd(s.ads_revenue)}</div>
       <div class="kpi-sub">
-        <span>Đơn Ads: <b>${fmtNum(s.ads_orders)}</b> · TACOS <b>${fmtPct(s.tacos_pct)}</b></span>
+        <span>Đơn: <b>${fmtNum(s.ads_orders)}</b> · TACOS Shopee <b>${fmtPct(s.tacos_pct)}</b> · Thực <b class="${Number(s.real_tacos_pct || 0) <= targetRealAcos ? "text-emerald" : "text-danger"}">${fmtPct(s.real_tacos_pct || 0)}</b></span>
         <span>${s.active_campaigns}/${s.total_campaigns} camp chạy</span>
       </div>
     </div>
@@ -347,36 +357,37 @@ function renderShopPnlCard() {
 
       <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:12px;">
         <div class="kpi-card">
-          <div class="kpi-label">Doanh Thu Xác Nhận (PTBH)</div>
-          <div class="kpi-val" style="font-size:19px;">${fmtVnd(pnl.shop_revenue)}</div>
+          <div class="kpi-label">Doanh Thu Thực Nhận Sau Hủy/Hoàn (PTBH)</div>
+          <div class="kpi-val" style="font-size:19px;">${fmtVnd(pnl.shop_net_revenue ?? pnl.shop_revenue)}</div>
           <div class="kpi-sub">
-            <span>${fmtNum(pnl.shop_orders)} đơn · AOV <b>${fmtVnd(pnl.shop_aov)}</b></span>
+            <span>Xác nhận: <b>${fmtVnd(pnl.shop_revenue)}</b> (${fmtNum(pnl.shop_orders)} đơn)</span>
+            <span class="text-danger">Hủy+Hoàn: <b>-${fmtVnd(pnl.ptbh_loss_revenue || 0)}</b> (-${pnl.ptbh_loss_rate_pct || 0}%)</span>
           </div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Tổng Phí Sàn + Live + Thuế + Đóng Gói</div>
-          <div class="kpi-val text-danger" style="font-size:19px;">-${fmtVnd(pnl.total_operating_fees)}</div>
+          <div class="kpi-label">Phí Sàn + Thuế + Đóng Gói &amp; Ads (+VAT)</div>
+          <div class="kpi-val text-danger" style="font-size:19px;">-${fmtVnd((pnl.realized_operating_fees ?? pnl.total_operating_fees) + (pnl.ads_cost_with_vat ?? pnl.ads_cost))}</div>
           <div class="kpi-sub">
-            <span>Chiếm <b>${pnl.effective_fee_pct}%</b> doanh thu</span>
-            <span>Ads: <b>-${fmtVnd(pnl.ads_cost)}</b> (${pnl.ads_pct_of_shop_rev}%)</span>
+            <span>Phí sàn thực: <b>-${fmtVnd(pnl.realized_operating_fees ?? pnl.total_operating_fees)}</b></span>
+            <span>Ads+${pnl.ads_vat_pct ?? 8}% VAT: <b>-${fmtVnd(pnl.ads_cost_with_vat ?? pnl.ads_cost)}</b> (TACOS thực <b>${pnl.real_tacos_pct ?? pnl.ads_pct_of_shop_rev}%</b>)</span>
           </div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Thực Thu Sau Phí &amp; Ads (Trước Giá Vốn)</div>
-          <div class="kpi-val ${pnl.net_before_cogs >= 0 ? "text-emerald" : "text-danger"}" style="font-size:19px;">${fmtVnd(pnl.net_before_cogs)}</div>
+          <div class="kpi-label">Thực Thu Sau Hủy/Hoàn, Phí &amp; Ads+VAT (Trước Vốn)</div>
+          <div class="kpi-val ${(pnl.realized_net_before_cogs ?? pnl.net_before_cogs) >= 0 ? "text-emerald" : "text-danger"}" style="font-size:19px;">${fmtVnd(pnl.realized_net_before_cogs ?? pnl.net_before_cogs)}</div>
           <div class="kpi-sub">
-            <span><b>${pnl.net_before_cogs_pct}%</b> doanh thu</span>
+            <span>Trước Hủy/Hoàn &amp; VAT: <b>${fmtVnd(pnl.net_before_cogs)}</b> (${pnl.net_before_cogs_pct}%)</span>
           </div>
         </div>
-        <div class="kpi-card" style="${hasCogs ? (pnl.net_profit >= 0 ? "border-color:#86efac;background:#f0fdf4;" : "border-color:#fca5a5;background:#fef2f2;") : "border-color:#fcd34d;background:#fffbeb;"}">
-          <div class="kpi-label">Lãi Ròng Thật Toàn Shop</div>
-          <div class="kpi-val ${netTone}" style="font-size:19px;">
-            ${hasCogs ? fmtVnd(pnl.net_profit) : fmtVnd(pnl.net_before_cogs)}
+        <div class="kpi-card" style="${hasCogs ? ((pnl.realized_net_profit ?? pnl.net_profit) >= 0 ? "border-color:#86efac;background:#f0fdf4;" : "border-color:#fca5a5;background:#fef2f2;") : "border-color:#fcd34d;background:#fffbeb;"}">
+          <div class="kpi-label">Lãi Ròng Thực Nhận (Sau Hủy/Hoàn + VAT Ads)</div>
+          <div class="kpi-val ${hasCogs ? ((pnl.realized_net_profit ?? pnl.net_profit) >= 0 ? "text-emerald" : "text-danger") : netTone}" style="font-size:19px;">
+            ${hasCogs ? fmtVnd(pnl.realized_net_profit ?? pnl.net_profit) : fmtVnd(pnl.realized_net_before_cogs ?? pnl.net_before_cogs)}
           </div>
           <div class="kpi-sub">
             ${
               hasCogs
-                ? `<span>Biên ròng: <b>${pnl.net_profit_pct}%</b></span><span>ROAS hòa vốn Ads: <b>${pnl.breakeven_roas_ads ? fmtRoas(pnl.breakeven_roas_ads) : "Âm biên"}</b></span>`
+                ? `<span>Biên thực: <b>${pnl.realized_net_profit_pct ?? pnl.net_profit_pct}%</b></span><span>ROAS hòa vốn Ads: <b>${pnl.breakeven_roas_ads ? fmtRoas(pnl.breakeven_roas_ads) : "Âm biên"}</b></span>`
                 : `<span>Chưa có giá vốn</span>`
             }
           </div>
@@ -387,7 +398,7 @@ function renderShopPnlCard() {
         <div class="table-wrap" style="background:#fff;border-radius:10px;border:1px solid #e2e8f0;">
           <table>
             <thead>
-              <tr><th>Khoản mục P&amp;L Toàn Shop</th><th class="num">Số tiền (VNĐ)</th><th class="num">% Doanh thu</th></tr>
+              <tr><th>Khoản mục P&amp;L Thực Nhận Toàn Shop</th><th class="num">Số tiền (VNĐ)</th><th class="num">% PTBH</th></tr>
             </thead>
             <tbody>
               <tr>
@@ -396,51 +407,46 @@ function renderShopPnlCard() {
                 <td class="num">100,0%</td>
               </tr>
               <tr>
-                <td>(−) Phí sàn Shopee (${cfg.platform_fee_pct}%)</td>
-                <td class="num text-danger">-${fmtVnd(pnl.platform_fee)}</td>
-                <td class="num text-muted">-${cfg.platform_fee_pct}%</td>
+                <td>(−) Đơn đã hủy PTBH <span class="text-muted">(${fmtNum(pnl.cancelled_orders || 0)} đơn)</span></td>
+                <td class="num text-danger">-${fmtVnd(pnl.cancelled_revenue || 0)}</td>
+                <td class="num text-muted">-${pnl.shop_revenue ? ((Number(pnl.cancelled_revenue || 0) / pnl.shop_revenue) * 100).toFixed(2) : "0.00"}%</td>
               </tr>
               <tr>
-                <td>(−) Phụ phí Livestream (+${cfg.livestream_extra_fee_pct}% trên ${fmtVnd(pnl.live_revenue)} · ${pnl.live_share_pct}% DT)</td>
-                <td class="num text-danger">-${fmtVnd(pnl.livestream_extra_fee)}</td>
-                <td class="num text-muted">-${pnl.shop_revenue ? ((pnl.livestream_extra_fee / pnl.shop_revenue) * 100).toFixed(2) : "0.00"}%</td>
+                <td>(−) Trả hàng / Hoàn tiền PTBH <span class="text-muted">(${fmtNum(pnl.returned_orders || 0)} đơn)</span></td>
+                <td class="num text-danger">-${fmtVnd(pnl.returned_revenue || 0)}</td>
+                <td class="num text-muted">-${pnl.shop_revenue ? ((Number(pnl.returned_revenue || 0) / pnl.shop_revenue) * 100).toFixed(2) : "0.00"}%</td>
+              </tr>
+              <tr style="background:#eff6ff;font-weight:800;">
+                <td>(=) Doanh thu thực nhận sau Hủy/Hoàn <span class="text-muted">(${fmtNum(pnl.shop_net_orders || 0)} đơn)</span></td>
+                <td class="num">${fmtVnd(pnl.shop_net_revenue ?? pnl.shop_revenue)}</td>
+                <td class="num">${pnl.shop_revenue ? (100 - Number(pnl.ptbh_loss_rate_pct || 0)).toFixed(2) : "0.00"}%</td>
               </tr>
               <tr>
-                <td>(−) Thuế (${cfg.tax_pct}%)</td>
-                <td class="num text-danger">-${fmtVnd(pnl.tax_fee)}</td>
-                <td class="num text-muted">-${cfg.tax_pct}%</td>
+                <td>(−) Phí sàn, Live, Thuế &amp; Đóng gói (theo DT thực nhận)</td>
+                <td class="num text-danger">-${fmtVnd(pnl.realized_operating_fees ?? pnl.total_operating_fees)}</td>
+                <td class="num text-muted">-${pnl.shop_net_revenue ? ((Number(pnl.realized_operating_fees || 0) / pnl.shop_net_revenue) * 100).toFixed(2) : "0.00"}% DT thực</td>
               </tr>
               <tr>
-                <td>(−) Phí cố định đơn (${fmtVnd(cfg.fixed_order_fee_vnd)} × ${fmtNum(pnl.shop_orders)})</td>
-                <td class="num text-danger">-${fmtVnd(pnl.fixed_order_fee)}</td>
-                <td class="num text-muted">-${pnl.shop_revenue ? ((pnl.fixed_order_fee / pnl.shop_revenue) * 100).toFixed(2) : "0.00"}%</td>
-              </tr>
-              <tr>
-                <td>(−) Chi phí đóng gói (${fmtVnd(cfg.packaging_fee_vnd)} × ${fmtNum(pnl.shop_orders)})</td>
-                <td class="num text-danger">-${fmtVnd(pnl.packaging_fee)}</td>
-                <td class="num text-muted">-${pnl.shop_revenue ? ((pnl.packaging_fee / pnl.shop_revenue) * 100).toFixed(2) : "0.00"}%</td>
-              </tr>
-              <tr>
-                <td>(−) Chi phí Ads Shopee (Tổng quan Ads)</td>
-                <td class="num text-danger">-${fmtVnd(pnl.ads_cost)}</td>
-                <td class="num text-muted">-${pnl.ads_pct_of_shop_rev}%</td>
+                <td>(−) Chi phí Ads Shopee (Báo cáo Ads) + <b>VAT nạp ${cfg.ads_vat_pct ?? 8}%</b> (+${fmtVnd(pnl.ads_vat_fee || 0)})</td>
+                <td class="num text-danger">-${fmtVnd(pnl.ads_cost_with_vat ?? pnl.ads_cost)}</td>
+                <td class="num text-muted">TACOS thực: <b>-${pnl.real_tacos_pct ?? pnl.ads_pct_of_shop_rev}%</b></td>
               </tr>
               <tr style="background:#f8fafc;font-weight:800;">
-                <td>(=) Thực thu trước Giá vốn</td>
-                <td class="num ${pnl.net_before_cogs >= 0 ? "text-emerald" : "text-danger"}">${fmtVnd(pnl.net_before_cogs)}</td>
-                <td class="num">${pnl.net_before_cogs_pct}%</td>
+                <td>(=) Thực thu trước Giá vốn (sau Hủy/Hoàn &amp; VAT Ads)</td>
+                <td class="num ${(pnl.realized_net_before_cogs ?? pnl.net_before_cogs) >= 0 ? "text-emerald" : "text-danger"}">${fmtVnd(pnl.realized_net_before_cogs ?? pnl.net_before_cogs)}</td>
+                <td class="num">${pnl.shop_net_revenue ? ((Number(pnl.realized_net_before_cogs ?? pnl.net_before_cogs) / pnl.shop_net_revenue) * 100).toFixed(1) : "0.0"}%</td>
               </tr>
               ${
                 hasCogs
                   ? `<tr>
-                       <td>(−) Giá vốn hàng bán (khớp ${pnl.matched_skus}/${pnl.total_skus} mã = ${fmtVnd(pnl.matched_cogs_vnd)} · ước tính toàn shop)</td>
-                       <td class="num text-danger">-${fmtVnd(pnl.cogs_vnd)}</td>
+                       <td>(−) Giá vốn hàng bán thực nhận (khớp ${pnl.matched_skus}/${pnl.total_skus} mã)</td>
+                       <td class="num text-danger">-${fmtVnd(pnl.realized_cogs_vnd ?? pnl.cogs_vnd)}</td>
                        <td class="num text-muted">-${pnl.cogs_pct_of_rev}%</td>
                      </tr>
-                     <tr style="background:${pnl.net_profit >= 0 ? "#dcfce7" : "#fee2e2"};font-weight:800;">
-                       <td>(=) LÃI RÒNG THẬT TOÀN SHOP ${pnl.breakeven_roas_ads ? `<span class="pill pill-slate" style="margin-left:4px;">ROAS hòa vốn Ads: ${fmtRoas(pnl.breakeven_roas_ads)}</span>` : ""}</td>
-                       <td class="num ${pnl.net_profit >= 0 ? "text-emerald" : "text-danger"}">${fmtVnd(pnl.net_profit)}</td>
-                       <td class="num">${pnl.net_profit_pct}%</td>
+                     <tr style="background:${(pnl.realized_net_profit ?? pnl.net_profit) >= 0 ? "#dcfce7" : "#fee2e2"};font-weight:800;">
+                       <td>(=) LÃI RÒNG THỰC NHẬN TOÀN SHOP ${pnl.breakeven_roas_ads ? `<span class="pill pill-slate" style="margin-left:4px;">ROAS hòa vốn Ads: ${fmtRoas(pnl.breakeven_roas_ads)}</span>` : ""}</td>
+                       <td class="num ${(pnl.realized_net_profit ?? pnl.net_profit) >= 0 ? "text-emerald" : "text-danger"}">${fmtVnd(pnl.realized_net_profit ?? pnl.net_profit)}</td>
+                       <td class="num">${pnl.realized_net_profit_pct ?? pnl.net_profit_pct}%</td>
                      </tr>`
                   : ""
               }
@@ -450,7 +456,7 @@ function renderShopPnlCard() {
 
         <div style="display:flex;flex-direction:column;gap:10px;">
           <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;">
-            <div style="font-weight:800;font-size:12.5px;margin-bottom:6px;">⚙️ Cấu Hình Phí Sàn, Thuế &amp; Đóng Gói</div>
+            <div style="font-weight:800;font-size:12.5px;margin-bottom:6px;">⚙️ Cấu Hình Phí Sàn, VAT Ads, Thuế &amp; Đóng Gói</div>
             <form id="pnlSettingsForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;align-items:end;">
               <div class="field">
                 <label>Phí sàn (%)</label>
@@ -463,6 +469,10 @@ function renderShopPnlCard() {
               <div class="field">
                 <label>Thuế (%)</label>
                 <input class="input" type="number" step="0.1" id="inpPnlTax" value="${cfg.tax_pct}" required />
+              </div>
+              <div class="field">
+                <label>VAT nạp Ads (%)</label>
+                <input class="input" type="number" step="0.1" id="inpPnlAdsVat" value="${cfg.ads_vat_pct ?? 8.0}" required />
               </div>
               <div class="field">
                 <label>Phí đơn (VNĐ)</label>
@@ -602,7 +612,7 @@ function renderBudget() {
       <div class="kpi-card">
         <div class="kpi-label">Ngân Sách Còn Lại / Ngày</div>
         <div class="kpi-val text-emerald">${fmtVnd(pb.avg_remaining_daily_budget)}</div>
-        <div class="kpi-sub"><span>Tổng còn: <b>${fmtVnd(pb.budget_remaining)}</b></span><span>${nextPeak ? `Sale Đỏ tới: <b>Ngày ${nextPeak.day} (${fmtVnd(nextPeak.allocated)})</b>` : "Hết ngày Sale Đỏ"}</span></div>
+        <div class="kpi-sub"><span>Tổng còn: <b>${fmtVnd(pb.budget_remaining)}</b> (Thực +VAT: <b>${fmtVnd(pb.budget_remaining_with_vat)}</b>)</span><span>${nextPeak ? `Sale Đỏ tới: <b>Ngày ${nextPeak.day} (${fmtVnd(nextPeak.allocated)})</b>` : "Hết ngày Sale Đỏ"}</span></div>
       </div>
     </div>
 
@@ -610,7 +620,7 @@ function renderBudget() {
       <h4>${pb.can_request_extra ? "✅ Đủ Điều Kiện Xin Thêm Ngân Sách Ads" : "⚠️ Điều Kiện Xin Thêm Ngân Sách Ads (Cần ROAS ≥ 9.0 / ACOS ≤ 11,1%)"}</h4>
       <div style="font-size:13px;">${esc(pb.extra_budget_advice)}</div>
       <div style="font-size:12px;color:#4b5563;margin-top:4px;">
-        💡 Dư địa tích lũy từ các ngày đã chốt: <b>${pb.logged_surplus >= 0 ? "+" : ""}${fmtVnd(pb.logged_surplus)}</b> · Chi phí ước tính riêng ngày ${pb.current_day}/${pb.month} (từ file Ads): <b>${fmtVnd(pb.today_estimated_spend)}</b>.
+        💡 Ngân sách <b>${fmtVnd(pb.monthly_ads_budget)}</b> trên Shopee tương đương tiền nạp thực gồm ${pb.ads_vat_pct ?? 8}% VAT là <b>${fmtVnd(pb.monthly_ads_budget_with_vat)}</b> · Dư địa các ngày đã chốt: <b>${pb.logged_surplus >= 0 ? "+" : ""}${fmtVnd(pb.logged_surplus)}</b> · Chi phí riêng ngày ${pb.current_day}/${pb.month}: <b>${fmtVnd(pb.today_estimated_spend)}</b>.
       </div>
     </div>
 
@@ -623,7 +633,7 @@ function renderBudget() {
       </div>
       <form id="budgetSettingsForm" class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-items:end;">
         <div class="field">
-          <label>Tổng ngân sách Ads tháng (VNĐ)</label>
+          <label>Tổng ngân sách Ads tháng (VNĐ · thực nạp +${pb.ads_vat_pct ?? 8}% VAT ≈ ${fmtVnd(pb.monthly_ads_budget_with_vat)})</label>
           <input class="input" type="number" step="100000" id="inpMonthlyBudget" value="${Math.round(pb.monthly_ads_budget)}" required />
         </div>
         <div class="field">
@@ -704,6 +714,7 @@ function renderBudget() {
       platform_fee_pct: Number(document.getElementById("inpPnlPlat")?.value || 30.6),
       livestream_extra_fee_pct: Number(document.getElementById("inpPnlLive")?.value || 3.0),
       tax_pct: Number(document.getElementById("inpPnlTax")?.value || 1.5),
+      ads_vat_pct: Number(document.getElementById("inpPnlAdsVat")?.value || 8.0),
       fixed_order_fee_vnd: Number(document.getElementById("inpPnlFixed")?.value || 5700),
       packaging_fee_vnd: Number(document.getElementById("inpPnlPack")?.value || 7000),
       cogs_mode: overrideCogsPct !== null ? "pct_list_price" : (document.getElementById("inpPnlCogsMode")?.value || "pct_list_price"),

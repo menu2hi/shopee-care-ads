@@ -209,6 +209,7 @@ class PnlSettingsReq(BaseModel):
     platform_fee_pct: float = 30.6
     livestream_extra_fee_pct: float = 3.0
     tax_pct: float = 1.5
+    ads_vat_pct: float = 8.0
     fixed_order_fee_vnd: float = 5700.0
     packaging_fee_vnd: float = 7000.0
     cogs_mode: str = "pct_list_price"

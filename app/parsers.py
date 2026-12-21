@@ -270,6 +270,10 @@ def parse_ptbh_xlsx(path: Path) -> dict[str, Any]:
                 "product_clicks": parse_vn_excel_num(row_dict.get("Lượt nhấp vào sản phẩm")),
                 "visitors": parse_vn_excel_num(row_dict.get("Số lượt truy cập")),
                 "cr_pct": parse_vn_excel_num(row_dict.get("Tỷ lệ chuyển đổi đơn hàng")),
+                "cancelled_orders": parse_vn_excel_num(row_dict.get("Đơn đã hủy")),
+                "cancelled_revenue": parse_vn_excel_num(row_dict.get("Doanh số đơn hủy")),
+                "returned_orders": parse_vn_excel_num(row_dict.get("Đơn đã hoàn trả / hoàn tiền")),
+                "returned_revenue": parse_vn_excel_num(row_dict.get("Doanh số các đơn Trả hàng/Hoàn tiền")),
             }
 
         if key == "confirmed" and len(rows) > 4:
