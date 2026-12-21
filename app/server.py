@@ -371,6 +371,16 @@ def api_sync_status() -> dict[str, Any]:
         return dict(_sync_state)
 
 
+@app.post("/api/stock/update-shopee")
+def api_stock_update_shopee() -> dict[str, Any]:
+    from .stock_updater import run_stock_update
+
+    try:
+        return run_stock_update()
+    except Exception as exc:
+        return {"ok": False, "message": str(exc)}
+
+
 @app.post("/api/checklist/toggle")
 def api_checklist_toggle(req: ChecklistToggleReq) -> dict[str, Any]:
     state = _load_state()

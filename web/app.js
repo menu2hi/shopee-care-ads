@@ -828,7 +828,6 @@ function renderBudget() {
 
   panel.querySelectorAll("[data-pace-camp]").forEach((b) =>
     b.addEventListener("click", () => {
-      switchTab("campaigns");
       openCampaignDrawer(b.getAttribute("data-pace-camp"));
     })
   );
@@ -1083,7 +1082,6 @@ function renderScaleAndReturns() {
 
   panel.querySelectorAll("[data-open-camp]").forEach((b) =>
     b.addEventListener("click", () => {
-      switchTab("campaigns");
       openCampaignDrawer(b.getAttribute("data-open-camp"));
     })
   );
@@ -1395,8 +1393,11 @@ function renderChecklist() {
         renderMiner();
         return;
       }
+      if (tab === "campaigns" && cid) {
+        openCampaignDrawer(cid);
+        return;
+      }
       switchTab(tab);
-      if (tab === "campaigns" && cid) openCampaignDrawer(cid);
     });
   });
 
@@ -3513,6 +3514,33 @@ document.getElementById("btnReload").addEventListener("click", async () => {
 });
 document.getElementById("btnBackupDrive")?.addEventListener("click", triggerDriveBackup);
 document.getElementById("btnRefreshInventory")?.addEventListener("click", triggerInventoryRefresh);
+document.getElementById("btnUpdateShopeeStock")?.addEventListener("click", async () => {
+  const btn = document.getElementById("btnUpdateShopeeStock");
+  if (!btn) return;
+  const origText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "⏳ Đang xử lý...";
+  try {
+    const res = await fetch("/api/stock/update-shopee", { method: "POST" });
+    const data = await res.json();
+    if (!data.ok) {
+      alert("Lỗi cập nhật tồn kho: " + (data.message || "Không xác định"));
+      return;
+    }
+    alert(
+      `✅ Đã xuất file: ${data.out_file}\n` +
+      `• File nội bộ: ${data.tk_file} (${data.internal_barcodes} mã, ${data.clamped_to_zero} mã <=1 về 0)\n` +
+      `• File mẫu Shopee: ${data.shopee_file}\n` +
+      `• Đã cập nhật: ${data.updated_rows} dòng | Giữ nguyên: ${data.unchanged_same_qty} dòng\n` +
+      `• Đường dẫn: ${data.out_path}`
+    );
+  } catch (err) {
+    alert("Lỗi kết nối server: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
+});
 document.getElementById("btnRefreshShopPlus").addEventListener("click", triggerShopPlusRefresh);
 document.getElementById("btnSyncFull").addEventListener("click", triggerFullSync);
 document.getElementById("drawerClose").addEventListener("click", closeDrawer);
