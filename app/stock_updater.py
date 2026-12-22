@@ -59,13 +59,35 @@ def _load_internal_stock(path: Path) -> tuple[dict[str, int], int]:
     stock_map: dict[str, int] = {}
     clamped_to_zero = 0
 
-    for row in ws.iter_rows(min_row=4, values_only=True):
-        if len(row) <= 29:
-            continue
-        raw_barcode = row[10]  # Col K
-        raw_stock = row[29]    # Col AD
+    barcode_col = 10
+    stock_col = 29
+    data_start_row = 4
 
-        first_cells = " ".join(str(c) for c in row[:10] if c is not None).lower()
+    for idx, row in enumerate(ws.iter_rows(min_row=1, max_row=15, values_only=True), 1):
+        b_idx = None
+        s_idx = None
+        for c_idx, val in enumerate(row):
+            if val is None:
+                continue
+            txt = str(val).strip().lower()
+            if txt == "mã vạch":
+                b_idx = c_idx
+            elif txt == "sl tồn cuối kỳ":
+                s_idx = c_idx
+        if b_idx is not None and s_idx is not None:
+            barcode_col = b_idx
+            stock_col = s_idx
+            data_start_row = idx + 1
+            break
+
+    min_len = max(barcode_col, stock_col) + 1
+    for row in ws.iter_rows(min_row=data_start_row, values_only=True):
+        if len(row) < min_len:
+            continue
+        raw_barcode = row[barcode_col]
+        raw_stock = row[stock_col]
+
+        first_cells = " ".join(str(c) for c in row[:barcode_col] if c is not None).lower()
         if "total" in first_cells:
             continue
 
