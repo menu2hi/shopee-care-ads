@@ -78,8 +78,8 @@ def _load_internal_stock(path: Path) -> tuple[dict[str, int], int]:
         except (ValueError, TypeError):
             qty = 0
 
-        if qty <= 1:
-            qty = 0
+        qty = max(0, qty // 3)
+        if qty == 0:
             clamped_to_zero += 1
 
         stock_map[barcode] = qty
