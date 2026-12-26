@@ -1,5 +1,6 @@
-import json
+﻿import json
 import os
+import re
 import threading
 import uuid
 import winsound
@@ -30,6 +31,31 @@ def create_tray_icon_image():
     # Chấm tâm đồng hồ
     draw.ellipse((28, 28, 36, 36), fill=(239, 68, 68, 255))
     return img
+
+
+def _extract_lsx_codes(campaign_name: str) -> list[str]:
+    """Trích xuất mã lệnh sản xuất / mã SP (VD: 26371, 010126421MF, MF020126002)."""
+    tokens = re.findall(r"\b(?:[A-Za-z]{1,4}\d{4,}[A-Za-z0-9]*|\d{5,}[A-Za-z0-9]*)\b", campaign_name or "")
+    seen = []
+    for tok in tokens:
+        up = tok.upper()
+        if up not in seen:
+            seen.append(up)
+    return seen
+
+
+def _format_camp_with_lsx(campaign_name: str, max_len: int = 85) -> str:
+    """Ưu tiên đưa mã LSX lên đầu & giữ nguyên tên camp đầy đủ để tìm nhanh."""
+    name = (campaign_name or "").strip()
+    codes = _extract_lsx_codes(name)
+    if len(name) > max_len:
+        short_name = name[: max_len - 25].rstrip() + " … " + name[-20:].lstrip()
+    else:
+        short_name = name
+    if codes:
+        prefix = "[" + ", ".join(codes) + "] "
+        return prefix + short_name
+    return short_name
 
 
 class FullscreenAlert(ctk.CTkToplevel):
@@ -83,18 +109,22 @@ class FullscreenAlert(ctk.CTkToplevel):
         )
         self.title_label.pack(pady=(10, 16), padx=30)
 
-        if note:
-            self.note_label = ctk.CTkLabel(
-                self.container,
-                text=note,
-                font=ctk.CTkFont(size=22),
-                text_color="#D1D5DB",
-                wraplength=850,
-            )
-            self.note_label.pack(pady=(0, 30), padx=30)
-
         btn_frame = ctk.CTkFrame(self.container, fg_color="transparent")
-        btn_frame.pack(side="bottom", pady=40)
+        btn_frame.pack(side="bottom", pady=(12, 32))
+
+        if note:
+            note_box = ctk.CTkScrollableFrame(self.container, fg_color="transparent")
+            note_box.pack(fill="both", expand=True, padx=30, pady=(0, 8))
+            self.note_label = ctk.CTkLabel(
+                note_box,
+                text=note,
+                font=ctk.CTkFont(size=18),
+                text_color="#D1D5DB",
+                justify="left",
+                anchor="w",
+                wraplength=920,
+            )
+            self.note_label.pack(fill="x", padx=8, pady=4)
 
         self.dismiss_btn = ctk.CTkButton(
             btn_frame,
@@ -297,7 +327,7 @@ class ReminderApp(ctk.CTk):
                         for t in sorted(grouped.keys()):
                             camps = grouped[t]
                             lines = [
-                                f"  • {str(c.get('campaign_name', ''))[:45]} → {int(c.get('recommended_budget_vnd', 0) or 0)//1000}k"
+                                f"  • {_format_camp_with_lsx(str(c.get('campaign_name', '')), max_len=95)} → {int(c.get('recommended_budget_vnd', 0) or 0)//1000}k"
                                 for c in camps
                             ]
                             card = ctk.CTkFrame(self.list_frame, fg_color="#1E293B")
@@ -341,19 +371,29 @@ class ReminderApp(ctk.CTk):
             )
             del_btn.pack(side="right", padx=10, pady=8)
 
-    def show_alert(self, title: str, note: str, reminder_id: str = None):
+    def show_alert(self, title: str, note: str, reminder_id: str = None, allow_snooze: bool = False):
         def snooze():
+            new_dt = (datetime.now() + timedelta(minutes=5)).strftime("%Y-%m-%d %H:%M")
             if reminder_id:
-                new_dt = (datetime.now() + timedelta(minutes=5)).strftime("%Y-%m-%d %H:%M")
                 for r in self.reminders:
                     if r["id"] == reminder_id:
                         r["datetime"] = new_dt
                         r["triggered"] = False
                         break
-                self._save_reminders()
-                self._refresh_list()
+            else:
+                self.reminders.append(
+                    {
+                        "id": str(uuid.uuid4()),
+                        "title": title,
+                        "note": note,
+                        "datetime": new_dt,
+                        "triggered": False,
+                    }
+                )
+            self._save_reminders()
+            self._refresh_list()
 
-        FullscreenAlert(self, title, note, on_snooze=snooze if reminder_id else None)
+        FullscreenAlert(self, title, note, on_snooze=snooze if (reminder_id or allow_snooze) else None)
 
     def _check_reminders(self):
         if self._quitting:
@@ -413,12 +453,13 @@ class ReminderApp(ctk.CTk):
         lines = []
         for m in matches:
             shop = m.get("shop_name", "")
-            cname = str(m.get("campaign_name", ""))[:50]
+            cname = _format_camp_with_lsx(str(m.get("campaign_name", "")), max_len=110)
+            cid = m.get("campaign_id", "")
             rec = int(m.get("recommended_budget_vnd", 0) or 0)
             spent = int(m.get("spent_today_vnd", 0) or 0)
             note = m.get("note", "")
-            lines.append(f"• [{shop}] {cname}\n  → Đề xuất: {rec:,}đ/ngày (đã tiêu {spent:,}đ)\n  {note}")
-        self.show_alert(f"⏰ Dayparting {hhmm} ({len(matches)} camp)", "\n\n".join(lines))
+            lines.append(f"• [{shop}] {cname} (ID: {cid})\n  → Đề xuất: {rec:,}đ/ngày (đã tiêu {spent:,}đ)\n  {note}")
+        self.show_alert(f"⏰ Dayparting {hhmm} ({len(matches)} camp)", "\n\n".join(lines), allow_snooze=True)
 
     def _start_tray(self):
         menu = pystray.Menu(
@@ -446,3 +487,4 @@ class ReminderApp(ctk.CTk):
 if __name__ == "__main__":
     app = ReminderApp()
     app.mainloop()
+
