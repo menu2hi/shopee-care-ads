@@ -151,8 +151,30 @@ class FullscreenAlert(ctk.CTkToplevel):
             )
             self.snooze_btn.pack(side="left", padx=12)
 
+        self._copy_text = f"{title}\n{note}".strip()
+        self.copy_btn = ctk.CTkButton(
+            btn_frame,
+            text="📋 COPY NỘI DUNG",
+            font=ctk.CTkFont(size=18, weight="bold"),
+            height=56,
+            width=210,
+            fg_color="#1D4ED8",
+            hover_color="#1E40AF",
+            command=self.copy_content,
+        )
+        self.copy_btn.pack(side="left", padx=12)
+
         self._play_sound()
         self._pulse()
+
+    def copy_content(self):
+        try:
+            self.clipboard_clear()
+            self.clipboard_append(self._copy_text)
+            self.update()
+            self.copy_btn.configure(text="✅ ĐÃ COPY!", fg_color="#059669")
+        except Exception:
+            pass
 
     def _play_sound(self):
         try:
@@ -302,6 +324,16 @@ class ReminderApp(ctk.CTk):
         self._save_reminders()
         self._refresh_list()
 
+    def _copy_to_clipboard(self, text: str, label: str = ""):
+        try:
+            self.clipboard_clear()
+            self.clipboard_append(text)
+            self.update()
+            msg = f"📋 Đã copy: {label or text[:40]}"
+            self.status_label.configure(text=msg, text_color="#38BDF8")
+        except Exception:
+            pass
+
     def _refresh_list(self):
         for widget in self.list_frame.winfo_children():
             widget.destroy()
@@ -326,19 +358,40 @@ class ReminderApp(ctk.CTk):
                         ).pack(fill="x", padx=6, pady=(6, 2))
                         for t in sorted(grouped.keys()):
                             camps = grouped[t]
-                            lines = [
-                                f"  • {_format_camp_with_lsx(str(c.get('campaign_name', '')), max_len=95)} → {int(c.get('recommended_budget_vnd', 0) or 0)//1000}k"
-                                for c in camps
-                            ]
                             card = ctk.CTkFrame(self.list_frame, fg_color="#1E293B")
-                            card.pack(fill="x", pady=3, padx=4)
+                            card.pack(fill="x", pady=4, padx=4)
                             ctk.CTkLabel(
                                 card,
-                                text=f"⏰ [{t} hằng ngày] ({len(camps)} camp):\n" + "\n".join(lines),
+                                text=f"⏰ [{t} hằng ngày] ({len(camps)} camp)",
                                 justify="left",
                                 anchor="w",
-                                text_color="#E2E8F0",
-                            ).pack(side="left", padx=12, pady=6, fill="x", expand=True)
+                                font=ctk.CTkFont(size=12, weight="bold"),
+                                text_color="#93C5FD",
+                            ).pack(fill="x", padx=12, pady=(6, 2))
+                            for c in camps:
+                                full_name = str(c.get("campaign_name", ""))
+                                codes = _extract_lsx_codes(full_name)
+                                copy_val = codes[0] if codes else full_name
+                                rec_k = int(c.get("recommended_budget_vnd", 0) or 0) // 1000
+                                row = ctk.CTkFrame(card, fg_color="transparent")
+                                row.pack(fill="x", padx=10, pady=2)
+                                ctk.CTkLabel(
+                                    row,
+                                    text=f"• {_format_camp_with_lsx(full_name, max_len=78)} → {rec_k}k",
+                                    justify="left",
+                                    anchor="w",
+                                    text_color="#E2E8F0",
+                                ).pack(side="left", fill="x", expand=True, padx=(2, 6))
+                                ctk.CTkButton(
+                                    row,
+                                    text=f"📋 {copy_val[:14]}",
+                                    width=110,
+                                    height=24,
+                                    font=ctk.CTkFont(size=11),
+                                    fg_color="#1D4ED8",
+                                    hover_color="#1E40AF",
+                                    command=lambda v=copy_val: self._copy_to_clipboard(v),
+                                ).pack(side="right", padx=2)
             except Exception:
                 pass
 
@@ -369,7 +422,17 @@ class ReminderApp(ctk.CTk):
                 hover_color="#991B1B",
                 command=lambda rid=item["id"]: self.delete_reminder(rid),
             )
-            del_btn.pack(side="right", padx=10, pady=8)
+            del_btn.pack(side="right", padx=(4, 10), pady=8)
+
+            copy_manual_text = f"{item['title']}" + (f"\n{item['note']}" if item.get("note") else "")
+            ctk.CTkButton(
+                card,
+                text="📋",
+                width=40,
+                fg_color="#1D4ED8",
+                hover_color="#1E40AF",
+                command=lambda txt=copy_manual_text, t=item["title"]: self._copy_to_clipboard(txt, t[:30]),
+            ).pack(side="right", padx=4, pady=8)
 
     def show_alert(self, title: str, note: str, reminder_id: str = None, allow_snooze: bool = False):
         def snooze():
